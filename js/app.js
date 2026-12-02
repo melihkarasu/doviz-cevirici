@@ -1,3 +1,13 @@
+/* Standalone Runtime Shim (doviz-cevirici) — zero-backend, zero-login, localStorage-only via VibeRuntime */
+window.__VIBE_STANDALONE__ = true;
+window.__VIBE_APP_ID__ = "doviz-cevirici";
+if (typeof window.isLoggedIn !== 'function') window.isLoggedIn = function () { return false; };
+if (typeof window.getCurrentUser !== 'function') window.getCurrentUser = function () { return null; };
+if (typeof window.syncAppUserData !== 'function') window.syncAppUserData = async function () { return null; };
+if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async function (aid, k, v) {
+  return window.VibeRuntime ? window.VibeRuntime.storage.set(aid, k, v) : false;
+};
+
 function safeCopyToClipboard(text, msg) {
   if (window.copyToClipboard) {
     window.copyToClipboard(text, msg);
@@ -5,7 +15,7 @@ function safeCopyToClipboard(text, msg) {
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
-      if (window.showToast) window.showToast('✓ ' + (msg || 'Panoya kopyalandı!'));
+      if (window.showToast) window.showToast('' + (msg || 'Panoya kopyalandı!'));
     }).catch(() => fallbackExecCopy(text, msg));
   } else {
     fallbackExecCopy(text, msg);
@@ -20,7 +30,7 @@ function fallbackExecCopy(text, msg) {
   ta.select();
   try {
     document.execCommand('copy');
-    if (window.showToast) window.showToast('✓ ' + (msg || 'Panoya kopyalandı!'));
+    if (window.showToast) window.showToast('' + (msg || 'Panoya kopyalandı!'));
   } catch(e) {
     if (window.showToast) window.showToast('Kopyalama başarısız');
   }
@@ -90,20 +100,20 @@ const CURRENCIES = {
             btnTcmb.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition flex items-center gap-1.5 shadow';
             btnEcb.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-mistral-slate hover:text-mistral-ink transition flex items-center gap-1.5';
             tcmbTypeBox.classList.remove('hidden');
-            convSourceLabel.innerText = '🇹🇷 TRY Bazlı Açık Kurlar';
-            document.getElementById('matrix-title').innerHTML = '<span>💱</span> TRY Bazlı Gösterge Kurları';
-            document.getElementById('matrix-desc').innerText = 'Doğrudan açık CORS API üzerinden TRY karşılığı gösterge kurları:';
-            document.getElementById('th-col-1').innerText = 'Birim (Alış Tah.)';
-            document.getElementById('th-col-2').innerText = 'Orta Kur (TRY)';
-            document.getElementById('th-col-3').innerText = 'Efektif Tah.';
+            convSourceLabel.innerText = 'TCMB Resmi Kurları';
+            document.getElementById('matrix-title').innerHTML = '<span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span> TCMB Gösterge Kurları';
+            document.getElementById('matrix-desc').innerText = 'TCMB resmi döviz ve efektif alış/satış kurları:';
+            document.getElementById('th-col-1').innerText = 'Döviz Alış';
+            document.getElementById('th-col-2').innerText = 'Döviz Satış';
+            document.getElementById('th-col-3').innerText = 'Efektif Satış';
             if (!tcmbData) await fetchTcmbRates();
             updateSourceBadge();
           } else {
             btnEcb.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition flex items-center gap-1.5 shadow';
             btnTcmb.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-mistral-slate hover:text-mistral-ink transition flex items-center gap-1.5';
             tcmbTypeBox.classList.add('hidden');
-            convSourceLabel.innerText = '🌍 ECB Uluslararası Kurlar';
-            document.getElementById('matrix-title').innerHTML = '<span>🌐</span> Çoklu Kur Matrisi';
+            convSourceLabel.innerText = 'ECB Uluslararası Kurlar';
+            document.getElementById('matrix-title').innerHTML = '<span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span> Çoklu Kur Matrisi';
             document.getElementById('matrix-desc').innerText = 'Girilen tutarın dünya genelindeki karşılıkları:';
             document.getElementById('th-col-1').innerText = 'Birim Kur';
             document.getElementById('th-col-2').innerText = 'Toplam Değer';
@@ -133,82 +143,23 @@ const CURRENCIES = {
         function updateSourceBadge() {
           const badge = document.getElementById('source-date-badge');
           if (activeSource === 'tcmb' && tcmbData) {
-            badge.innerText = `${tcmbData.bultenNo || 'Açık API'}: ${tcmbData.tarih}`;
+            badge.innerText = `TCMB Bülten: ${tcmbData.tarih} (No: ${tcmbData.bultenNo})`;
           } else if (activeSource === 'ecb' && ecbData) {
             badge.innerText = `ECB Kapanış: ${ecbData.date}`;
           }
         }
 
-        function buildTryRatesDataset(tryRatesMap, dateLabel, sourceLabel) {
-          const rates = {};
-          Object.keys(CURRENCIES).forEach(code => {
-            if (code === 'TRY') return;
-            const perTry = Number(tryRatesMap[code] ?? tryRatesMap[code.toLowerCase()]);
-            if (!perTry || perTry <= 0) return;
-            const midTry = 1 / perTry;
-            rates[code] = {
-              code,
-              name: CURRENCIES[code].name,
-              unit: 1,
-              forexBuying: midTry,
-              forexSelling: midTry,
-              banknoteBuying: midTry,
-              banknoteSelling: midTry
-            };
-          });
-          return {
-            success: true,
-            tarih: dateLabel,
-            bultenNo: sourceLabel,
-            rates
-          };
-        }
-
-        // 2. TRY Bazlı Açık Kurlar (Zero-Backend CORS API) ve ECB Veri Çekme
+        // 2. TCMB ve ECB Veri Çekme
         async function fetchTcmbRates() {
-          // 1) ExchangeRate-API (Open CORS, 160+ para birimi)
           try {
-            const res = await fetch('https://open.er-api.com/v6/latest/TRY', { signal: AbortSignal.timeout(7000) });
-            if (res.ok) {
-              const data = await res.json();
-              if (data && data.result === 'success' && data.rates) {
-                const dateLabel = data.time_last_update_utc
-                  ? new Date(data.time_last_update_utc).toLocaleDateString('tr-TR')
-                  : new Date().toLocaleDateString('tr-TR');
-                tcmbData = buildTryRatesDataset(data.rates, dateLabel, 'ExchangeRate-API');
-                return tcmbData;
-              }
+            const res = await fetch('/api/tcmb');
+            const data = await res.json();
+            if (data && data.success) {
+              tcmbData = data;
+              return data;
             }
-          } catch (e) {
-            console.warn('ExchangeRate-API hatası, yedek kaynağa geçiliyor:', e);
-          }
-
-          // 2) FawazAhmed0 Currency API CDN (Open CORS)
-          try {
-            const res = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/try.json', { signal: AbortSignal.timeout(7000) });
-            if (res.ok) {
-              const data = await res.json();
-              if (data && data.try) {
-                tcmbData = buildTryRatesDataset(data.try, data.date || new Date().toISOString().slice(0, 10), 'Currency-API CDN');
-                return tcmbData;
-              }
-            }
-          } catch (e) {
-            console.warn('Currency-API CDN hatası, Frankfurter yedek deneniyor:', e);
-          }
-
-          // 3) Frankfurter / ECB TRY bazlı yedek (Open CORS)
-          try {
-            const res = await fetch('https://api.frankfurter.dev/v1/latest?base=TRY', { signal: AbortSignal.timeout(7000) });
-            if (res.ok) {
-              const data = await res.json();
-              if (data && data.rates) {
-                tcmbData = buildTryRatesDataset(data.rates, data.date || new Date().toISOString().slice(0, 10), 'ECB/Frankfurter');
-                return tcmbData;
-              }
-            }
-          } catch (e) {
-            console.error('TRY kurları çekme hatası:', e);
+          } catch(e) {
+            console.error('TCMB çekme hatası:', e);
           }
           return null;
         }
@@ -371,7 +322,7 @@ const CURRENCIES = {
                 <span class="font-bold text-mistral-ink">${pair.from}/${pair.to}</span>
                 <span>${cFrom.flag}${cTo.flag}</span>
               </div>
-              <div class="text-base font-extrabold text-emerald-400">
+              <div class="text-base font-extrabold text-emerald-700">
                 ${rate ? rate.toFixed(4) : '-'}
               </div>
             `;
@@ -394,7 +345,7 @@ const CURRENCIES = {
 
             tbody.innerHTML = codes.map(code => {
               const item = tRates[code];
-              const c = CURRENCIES[code] || { name: item.name, flag: '🌐', symbol: '' };
+              const c = CURRENCIES[code] || { name: item.name, flag: '', symbol: '' };
               const fBuy = item.forexBuying ? item.forexBuying.toFixed(4) : '-';
               const fSell = item.forexSelling ? item.forexSelling.toFixed(4) : '-';
               const bSell = item.banknoteSelling ? item.banknoteSelling.toFixed(4) : '-';
@@ -409,7 +360,7 @@ const CURRENCIES = {
                     </div>
                   </td>
                   <td class="py-2.5 text-right font-mono text-mistral-slate">${fBuy}</td>
-                  <td class="py-2.5 text-right font-mono font-bold text-emerald-400">${fSell}</td>
+                  <td class="py-2.5 text-right font-mono font-bold text-emerald-700">${fSell}</td>
                   <td class="py-2.5 text-right font-mono text-mistral-slate">${bSell}</td>
                 </tr>
               `;
@@ -422,7 +373,7 @@ const CURRENCIES = {
               .map(code => {
                 const rate = ecbData.rates[code] || 0;
                 const total = amount * rate;
-                const c = CURRENCIES[code] || { name: code, flag: '🌐', symbol: '' };
+                const c = CURRENCIES[code] || { name: code, flag: '', symbol: '' };
                 return `
                   <tr class="hover:bg-mistral-cream cursor-pointer transition" onclick="selectTargetCurrency('${code}')">
                     <td class="py-2.5 flex items-center gap-2">
@@ -433,7 +384,7 @@ const CURRENCIES = {
                       </div>
                     </td>
                     <td class="py-2.5 text-right font-mono text-mistral-slate">${rate.toFixed(4)}</td>
-                    <td class="py-2.5 text-right font-mono font-bold text-emerald-400">${total.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c.symbol}</td>
+                    <td class="py-2.5 text-right font-mono font-bold text-emerald-700">${total.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c.symbol}</td>
                     <td class="py-2.5 text-right font-mono text-mistral-stone">-</td>
                   </tr>
                 `;
@@ -502,7 +453,7 @@ const CURRENCIES = {
               
               const chgEl = document.getElementById('stat-change');
               chgEl.innerText = (changePct >= 0 ? '+' : '') + changePct.toFixed(2) + '%';
-              chgEl.className = 'text-sm font-bold mt-0.5 ' + (changePct >= 0 ? 'text-emerald-400' : 'text-rose-400');
+              chgEl.className = 'text-sm font-bold mt-0.5 ' + (changePct >= 0 ? 'text-emerald-700' : 'text-rose-400');
             }
 
             renderChart(dates, values);
@@ -605,14 +556,14 @@ const CURRENCIES = {
             
             const profEl = document.getElementById('sim-profit');
             profEl.innerText = (profit >= 0 ? '+' : '') + profit.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ` ₺ (%${profitPct.toFixed(1)})`;
-            profEl.className = 'text-sm font-bold mt-0.5 ' + (profit >= 0 ? 'text-emerald-400' : 'text-rose-400');
+            profEl.className = 'text-sm font-bold mt-0.5 ' + (profit >= 0 ? 'text-emerald-700' : 'text-rose-400');
           } catch(e) {
             console.error('Simülasyon hatası:', e);
           }
         }
 
         // 9. Favoriler (Watchlist)
-        const FAV_STORAGE_KEY = 'doviz_favorilerim_v1';
+        const FAV_STORAGE_KEY = 'vibe_fav_currencies';
 
         function getFavorites() {
           try {
@@ -633,7 +584,7 @@ const CURRENCIES = {
             showToast(`${from}/${to} favorilerden çıkarıldı.`);
           } else {
             favs.unshift(key);
-            showToast(`✓ ${from}/${to} favorilere eklendi!`);
+            showToast(`${from}/${to} favorilere eklendi!`);
           }
 
           localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favs));
@@ -651,11 +602,11 @@ const CURRENCIES = {
           const star = document.getElementById('star-icon');
           const btn = document.getElementById('btn-fav-star');
           if (isFav) {
-            star.innerText = '★';
-            btn.className = 'text-xs text-amber-400 font-medium transition flex items-center gap-1';
+            star.innerText = '';
+            btn.className = 'text-xs text-amber-600 font-medium transition flex items-center gap-1';
           } else {
-            star.innerText = '☆';
-            btn.className = 'text-xs text-mistral-slate hover:text-amber-400 transition flex items-center gap-1';
+            star.innerText = '';
+            btn.className = 'text-xs text-mistral-slate hover:text-amber-600 transition flex items-center gap-1';
           }
         }
 
@@ -685,9 +636,7 @@ const CURRENCIES = {
                   <button onclick="loadFavoritePair('${f}', '${t}')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-medium transition">
                     Yükle
                   </button>
-                  <button onclick="removeFavorite('${pair}')" class="text-xs text-mistral-stone hover:text-rose-400 transition">
-                    ✕
-                  </button>
+                  <button onclick="removeFavorite('${pair}')" class="text-xs text-mistral-stone hover:text-rose-400 transition"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                 </div>
               </div>
             `;
@@ -722,7 +671,7 @@ const CURRENCIES = {
           const to = document.getElementById('select-to').value;
           const rateText = document.getElementById('res-unit-rate').innerText;
           navigator.clipboard.writeText(rateText).then(() => {
-            showToast('✓ Kur panoya kopyalandı!');
+            showToast('Kur panoya kopyalandı!');
           });
         }
 

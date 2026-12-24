@@ -3,6 +3,7 @@
 Frankfurter & ECB resmi kurları ile 30+ para birimi, anlık çapraz kur çevirisi, Chart.js trend grafikleri ve getiri analizi.
 
 ## ✨ Özellikler
+- **Canlı Demo:** https://melihkarasu.github.io/doviz-cevirici/
 - Tamamen istemci taraflı, sunucusuz çalışma.
 - LocalStorage ile veri saklama.
 - Mistral AI tasarım diliyle optimize edilmiş arayüz.
@@ -17,7 +18,7 @@ Frankfurter & ECB resmi kurları ile 30+ para birimi, anlık çapraz kur çeviri
 - **Styling:** Tailwind CSS
 - **Design System:** Mistral AI Design System
 - **Storage:** Browser LocalStorage API
-- **API Source:** TCMB / Exchange Rates API
+- **API Source:** ExchangeRate-API (open.er-api.com) & Frankfurter ECB API (api.frankfurter.dev) + Chart.js
 
 ## 🏆 Krediler & Açık Kaynak Teşekkürleri
 - **[OpenClaw](https://github.com/openclaw/openclaw):** Proje mimarisi ve otonom deployment.
@@ -25,7 +26,7 @@ Frankfurter & ECB resmi kurları ile 30+ para birimi, anlık çapraz kur çeviri
 - **[VoltAgent / awesome-design-md](https://github.com/VoltAgent/awesome-design-md):** Mistral AI Tasarım Sistemi.
 
 ## 📜 Lisans
-MIT Lisansı altında açık kaynak olarak paylaşılmıştır.
+[MIT Lisansı](LICENSE) altında açık kaynak olarak paylaşılmıştır.
 
 ---
 Daha fazla açık kaynak mikro uygulama için [GitHub profilimi](https://github.com/melihkarasu) ziyaret edebilirsiniz.
@@ -36,7 +37,3 @@ Daha fazla açık kaynak mikro uygulama için [GitHub profilimi](https://github.
 ## 🧩 Proje Hakkında
 
 Bu uygulama, [VibeCodedApps](https://github.com/melihkarasu/VibeCodedApps) mikro uygulama koleksiyonunun bir parçası olarak üretilmiş açık kaynak standalone sürümdür.
-
-## Lisans
-
-Bu proje [MIT Lisansı](LICENSE) altında açık kaynak olarak paylaşılmıştır.
